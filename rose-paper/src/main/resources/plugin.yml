@@ -1,0 +1,5 @@
+name: RoseKingdom
+version: '${version}'
+main: com.roseworld.paper.RoseKingdom
+api-version: '26.3'
+description: Shared RoseWorld plugin framework
