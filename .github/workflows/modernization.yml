@@ -6,6 +6,7 @@ on:
     branches: [modernization]
 permissions:
   contents: read
+  packages: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,3 +24,7 @@ jobs:
         with:
           name: RoseKingdom
           path: rose-paper/build/libs/*.jar
+      - if: github.event_name == 'push'
+        run: gradle :rose-api:publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
