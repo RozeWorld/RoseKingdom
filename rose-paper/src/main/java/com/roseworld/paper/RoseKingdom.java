@@ -40,6 +40,9 @@ public final class RoseKingdom extends JavaPlugin implements Listener {
         if (database != null) getServer().getServicesManager().register(
             com.roseworld.api.player.PlayerService.class,
             new com.roseworld.core.player.LegacyPlayerRepository(database), this, ServicePriority.Normal);
+        if (database != null) getServer().getServicesManager().register(
+            com.roseworld.api.database.MigrationService.class,
+            new com.roseworld.core.database.MySqlMigrations(database), this, ServicePriority.Normal);
         getLogger().info("RoseKingdom framework enabled.");
     }
 
