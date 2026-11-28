@@ -10,6 +10,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class RoseKingdom extends JavaPlugin implements Listener {
     private RoseRuntime runtime;
+    private com.roseworld.core.npc.MannequinService npcs;
     private com.roseworld.core.database.JdbcDatabase database;
     private com.zaxxer.hikari.HikariDataSource pool;
 
@@ -43,6 +44,14 @@ public final class RoseKingdom extends JavaPlugin implements Listener {
         if (database != null) getServer().getServicesManager().register(
             com.roseworld.api.database.MigrationService.class,
             new com.roseworld.core.database.MySqlMigrations(database), this, ServicePriority.Normal);
+        var services=getServer().getServicesManager();
+        var gui=new com.roseworld.core.gui.PaperGuiService();
+        getServer().getPluginManager().registerEvents(gui,this);
+        services.register(com.roseworld.api.gui.GuiService.class,gui,this,ServicePriority.Normal);
+        npcs=new com.roseworld.core.npc.MannequinService(this);
+        services.register(com.roseworld.api.npc.NpcService.class,npcs,this,ServicePriority.Normal);
+        services.register(com.roseworld.api.pack.ResourcePackService.class,
+            new com.roseworld.core.pack.PaperResourcePacks(getConfig().getString("resource-pack.url",""),getConfig().getString("resource-pack.sha1","")),this,ServicePriority.Normal);
         getLogger().info("RoseKingdom framework enabled.");
     }
 
@@ -56,6 +65,7 @@ public final class RoseKingdom extends JavaPlugin implements Listener {
             runtime.close();
             runtime = null;
         }
+        if (npcs != null) { npcs.close(); npcs=null; }
         if (database != null) { database.close(); database = null; }
         if (pool != null) { pool.close(); pool = null; }
     }

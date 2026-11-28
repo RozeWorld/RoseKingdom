@@ -1,0 +1,2 @@
+# Initial GUI, NPC and pack services
+GUI sessions are per viewer and cancel clicks and drags. Call on the server thread; schedule inventory transitions outside click events. NPCs use Paper mannequin entities and are deliberately transient until persistence and reconciliation exist. Pack service distributes one configured pack; merging, hosting and status tracking are not implemented. These are initial APIs, not replacements for all legacy features.

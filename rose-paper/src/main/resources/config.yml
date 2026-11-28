@@ -6,3 +6,7 @@ database:
   password: ""
   pool-size: 8
   workers: 4
+
+resource-pack:
+  url: ""
+  sha1: ""
