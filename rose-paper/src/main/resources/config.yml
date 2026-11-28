@@ -1,0 +1,8 @@
+# Enable only after configuring a test database or verified backup.
+database:
+  enabled: false
+  url: "jdbc:mysql://localhost:3306/roseworld"
+  username: "minecraft"
+  password: ""
+  pool-size: 8
+  workers: 4

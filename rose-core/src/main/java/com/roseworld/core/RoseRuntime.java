@@ -14,8 +14,16 @@ public final class RoseRuntime implements RoseAPI, AutoCloseable {
     private final Plugin host;
     private final IdentityHashMap<Plugin, Context> contexts = new IdentityHashMap<>();
     private boolean closed;
+    private final com.roseworld.api.database.DatabaseService database;
+    public RoseRuntime(Plugin host, com.roseworld.api.database.DatabaseService database) {
+        this.host = Objects.requireNonNull(host);
+        this.database = database;
+    }
+    @Override public Optional<com.roseworld.api.database.DatabaseService> database() {
+        return Optional.ofNullable(database);
+    }
 
-    public RoseRuntime(Plugin host) { this.host = Objects.requireNonNull(host); }
+    public RoseRuntime(Plugin host) { this(host, null); }
 
     private void checkThread() {
         if (!host.getServer().isPrimaryThread())
@@ -53,7 +61,13 @@ public final class RoseRuntime implements RoseAPI, AutoCloseable {
     private final class Context implements PluginContext {
         private final Plugin owner;
         private final ResourceScope scope = new ResourceScope();
-        Context(Plugin owner) { this.owner = owner; }
+        private final com.roseworld.api.task.TaskService tasks;
+        Context(Plugin owner) {
+            this.owner = owner;
+            this.tasks = new com.roseworld.core.task.PaperTasks(owner);
+            scope.add(() -> host.getServer().getScheduler().cancelTasks(owner));
+        }
+        @Override public com.roseworld.api.task.TaskService tasks() { checkOpen(); return tasks; }
         @Override public Plugin owner() { return owner; }
         @Override public boolean isClosed() { return scope.isClosed(); }
         private void checkOpen() {

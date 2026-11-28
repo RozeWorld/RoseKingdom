@@ -1,6 +1,8 @@
 plugins { java }
 dependencies {
     implementation(project(":rose-core"))
+    implementation("com.zaxxer:HikariCP:6.3.3")
+    implementation("com.mysql:mysql-connector-j:9.3.0")
     compileOnly("io.papermc.paper:paper-api:${property("paperVersion")}")
 }
 tasks.jar {

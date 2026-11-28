@@ -5,6 +5,7 @@ import org.bukkit.plugin.ServicesManager;
 
 /** Shared framework entry point, provided by RoseKingdom at runtime. */
 public interface RoseAPI {
+    java.util.Optional<com.roseworld.api.database.DatabaseService> database();
     PluginContext context(Plugin owner);
     <T> java.util.Optional<T> findService(Class<T> type);
 

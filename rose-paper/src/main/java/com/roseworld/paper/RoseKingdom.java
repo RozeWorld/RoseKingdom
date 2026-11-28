@@ -10,11 +10,36 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class RoseKingdom extends JavaPlugin implements Listener {
     private RoseRuntime runtime;
+    private com.roseworld.core.database.JdbcDatabase database;
+    private com.zaxxer.hikari.HikariDataSource pool;
 
     @Override public void onEnable() {
-        runtime = new RoseRuntime(this);
+        saveDefaultConfig();
+        if (getConfig().getBoolean("database.enabled")) {
+            try {
+                var settings = new com.zaxxer.hikari.HikariConfig();
+                settings.setJdbcUrl(getConfig().getString("database.url"));
+                settings.setUsername(getConfig().getString("database.username"));
+                String password = System.getenv("ROSE_DB_PASSWORD");
+                settings.setPassword(password != null ? password : getConfig().getString("database.password", ""));
+                settings.setMaximumPoolSize(getConfig().getInt("database.pool-size", 8));
+                settings.setConnectionTimeout(5000);
+                settings.setInitializationFailTimeout(5000);
+                settings.setDriverClassName("com.mysql.cj.jdbc.Driver");
+                pool = new com.zaxxer.hikari.HikariDataSource(settings);
+                database = new com.roseworld.core.database.JdbcDatabase(pool, getConfig().getInt("database.workers", 4));
+            } catch (RuntimeException failure) {
+                getLogger().log(java.util.logging.Level.SEVERE, "Database initialization failed", failure);
+                getServer().getPluginManager().disablePlugin(this);
+                return;
+            }
+        }
+        runtime = new RoseRuntime(this, database);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getServicesManager().register(RoseAPI.class, runtime, this, ServicePriority.Normal);
+        if (database != null) getServer().getServicesManager().register(
+            com.roseworld.api.player.PlayerService.class,
+            new com.roseworld.core.player.LegacyPlayerRepository(database), this, ServicePriority.Normal);
         getLogger().info("RoseKingdom framework enabled.");
     }
 
@@ -28,5 +53,7 @@ public final class RoseKingdom extends JavaPlugin implements Listener {
             runtime.close();
             runtime = null;
         }
+        if (database != null) { database.close(); database = null; }
+        if (pool != null) { pool.close(); pool = null; }
     }
 }
