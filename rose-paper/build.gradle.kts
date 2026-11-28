@@ -5,9 +5,11 @@ dependencies {
 }
 tasks.jar {
     archiveBaseName.set("RoseKingdom")
-    duplicatesStrategy = DuplicatesStrategy.FAIL
-    from(configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) })
-    exclude("META-INF/MANIFEST.MF")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    val runtime = configurations.runtimeClasspath.get()
+    dependsOn(runtime)
+    from({ runtime.map { if (it.isDirectory) it else zipTree(it) } })
+    exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "module-info.class", "META-INF/versions/**/module-info.class")
 }
 tasks.processResources {
     inputs.property("version", project.version)
